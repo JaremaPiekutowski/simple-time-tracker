@@ -10,7 +10,6 @@ import customtkinter as ctk
 
 from src.gui.fonts import TEXT_COLOR_LIGHT, get_ctk_description_font
 
-
 # Calendar popup size - fits 7 columns of day buttons
 CALENDAR_WIDTH = 230
 CALENDAR_HEIGHT = 220
