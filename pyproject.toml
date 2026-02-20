@@ -1,0 +1,85 @@
+[project]
+name = "simple-time-tracker"
+version = "0.1.0"
+description = "Simple desktop app for time tracking"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "customtkinter>=5.2.0",
+    "fonttools>=4.0.0",
+    "pandas>=2.0.0",
+    "openpyxl>=3.1.0",
+]
+
+[project.scripts]
+time-tracker = "src.main:main"
+
+[project.optional-dependencies]
+dev = [
+    "pyinstaller>=6.0.0",
+    "pylint>=3.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.8.0",
+    "pytest>=8.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pylint>=3.0.0",
+    "ruff>=0.4.0",
+    "mypy>=1.8.0",
+    "pytest>=8.0.0",
+    "pyinstaller>=6.0.0",
+]
+
+[tool.ruff]
+line-length = 100
+cache-dir = ".cache/ruff"
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+cache_dir = ".cache/mypy"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+exclude = [".venv/"]
+
+[[tool.mypy.overrides]]
+module = ["src.gui.*"]
+disable_error_code = ["misc"]
+
+[tool.pylint.main]
+max-line-length = 120
+jobs = 1
+
+[tool.pylint.messages_control]
+disable = [
+    "too-many-instance-attributes",
+    "too-many-ancestors",
+    "redefined-outer-name",
+    "arguments-differ",
+]
+
+[tool.pylint.format]
+max-line-length = 120
+
+[tool.pylint.design]
+max-args = 10
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+cache_dir = ".cache/pytest"
+pythonpath = ["."]
+markers = [
+    "gui: marks tests requiring GUI/display (deselect with '-m \"not gui\"')",
+]
