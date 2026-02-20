@@ -4,7 +4,7 @@ A simple desktop app for time tracking. Always-on-top widget with task field, St
 
 **Cross-platform**: Windows, Linux, and macOS.
 
-![Screenshot](assets\images\screenshot.png)
+![Screenshot](assets/images/screenshot.png)
 
 ## Requirements
 
