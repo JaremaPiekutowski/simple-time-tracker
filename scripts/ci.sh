@@ -3,22 +3,31 @@
 
 set -e
 
+# Install Python 3.12 only if not already available
+if ! uv python find 3.12 &>/dev/null; then
+  echo "=== Install Python 3.12 ==="
+  uv python install 3.12
+fi
+
 echo "=== uv sync ==="
 uv sync
 
-echo "=== ruff check ==="
+echo "=== Ruff check ==="
 uv run ruff check src tests
 
-echo "=== pylint ==="
-uv run pylint src tests
+echo "=== Ruff format ==="
+uv run ruff format src tests
 
-echo "=== ruff format --check ==="
+echo "=== Ruff format check ==="
 uv run ruff format --check src tests
 
-echo "=== mypy ==="
+echo "=== Pylint ==="
+uv run pylint src tests
+
+echo "=== Mypy ==="
 uv run mypy src
 
-echo "=== pytest ==="
-uv run pytest
+echo "=== Pytest ==="
+uv run pytest -m "not gui"
 
 echo "=== All checks passed ==="

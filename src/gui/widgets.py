@@ -15,30 +15,47 @@ from src.gui.fonts import (
 
 
 class TaskAutocompleteEntry(ctk.CTkFrame):
-    """Entry with autocomplete dropdown showing task name suggestions as user types."""
+    """Entry with autocomplete dropdown and confirm button."""
 
     def __init__(
         self,
         master: ctk.CTkBaseClass,
         get_suggestions: Callable[[], list[str]],
+        *,
         on_change: Callable[[str], None] | None = None,
+        on_confirm: Callable[[], None] | None = None,
         width: int = 340,
         **kwargs: object,
     ) -> None:
         super().__init__(master, fg_color="transparent", width=width, **kwargs)
         self._get_suggestions = get_suggestions
         self._on_change = on_change
+        self._on_confirm = on_confirm
         self._suggestions_cache: list[str] | None = None
         self._dropdown_toplevel: ctk.CTkToplevel | None = None
         self._dropdown_frame: ctk.CTkScrollableFrame | None = None
 
+        row = ctk.CTkFrame(self, fg_color="transparent")
+        row.pack(fill="x")
+
         self._entry = ctk.CTkEntry(
-            self,
-            width=width,
+            row,
+            width=width - 44,
             font=get_ctk_description_font(18),
             text_color=TEXT_COLOR_LIGHT,
         )
-        self._entry.pack(fill="x")
+        self._entry.pack(side="left", fill="x", expand=True, padx=(0, 4))
+
+        self._confirm_btn = ctk.CTkButton(
+            row,
+            text="✓",
+            width=36,
+            height=36,
+            font=get_ctk_description_font(18),
+            fg_color=("#3a7ebf", "#1f538d"),
+            command=self._do_confirm,
+        )
+        self._confirm_btn.pack(side="right")
         self._entry.bind("<KeyRelease>", self._on_key_release)
         self._entry.bind("<FocusOut>", self._on_focus_out)
         self._entry.bind("<Escape>", lambda e: self._hide_dropdown())
@@ -83,7 +100,11 @@ class TaskAutocompleteEntry(ctk.CTkFrame):
         self._dropdown_toplevel.overrideredirect(True)
         self._dropdown_toplevel.attributes("-topmost", True)
         self._dropdown_toplevel.geometry(f"{w}x{h}+{x}+{y}")
-        self._dropdown_toplevel.bind("<FocusOut>", lambda e: self.after(100, self._hide_dropdown))
+
+        def _on_dropdown_focus_out(_e: object) -> None:
+            self.after(100, self._hide_dropdown)
+
+        self._dropdown_toplevel.bind("<FocusOut>", _on_dropdown_focus_out)
 
         self._dropdown_frame = ctk.CTkScrollableFrame(
             self._dropdown_toplevel,
@@ -105,12 +126,14 @@ class TaskAutocompleteEntry(ctk.CTkFrame):
         self._dropdown_toplevel.deiconify()
 
     def _select_suggestion(self, name: str) -> None:
-        """Set entry value and hide dropdown."""
+        """Set entry value, hide dropdown, and confirm."""
         self._entry.delete(0, "end")
         self._entry.insert(0, name)
         self._hide_dropdown()
         if self._on_change:
             self._on_change(name)
+        if self._on_confirm:
+            self._on_confirm()
 
     def _hide_dropdown(self) -> None:
         """Hide and destroy dropdown."""
@@ -123,16 +146,28 @@ class TaskAutocompleteEntry(ctk.CTkFrame):
             self._dropdown_toplevel = None
             self._dropdown_frame = None
 
+    def hide_dropdown(self) -> None:
+        """Public method to hide dropdown (e.g. when window moves or user clicks elsewhere)."""
+        self._hide_dropdown()
+
     def _on_focus_out(self, _event: object) -> None:
         """Hide dropdown after short delay (allows click on suggestion)."""
         self.after(150, self._hide_dropdown)
 
+    def _do_confirm(self) -> None:
+        """Confirm current task name."""
+        self._hide_dropdown()
+        if self._on_confirm:
+            self._on_confirm()
+
     def _on_enter(self, _event: object) -> None:
-        """Select first suggestion on Enter."""
+        """Select first suggestion on Enter if dropdown visible, else confirm."""
         if self._dropdown_frame is not None and self._dropdown_frame.winfo_children():
             first_btn = self._dropdown_frame.winfo_children()[0]
             if isinstance(first_btn, ctk.CTkButton):
                 self._select_suggestion(first_btn.cget("text"))
+        else:
+            self._do_confirm()
 
     def _on_tab(self, _event: object) -> None:
         """Select first suggestion on Tab."""
@@ -143,9 +178,11 @@ class TaskAutocompleteEntry(ctk.CTkFrame):
         return (self._entry.get() or "").strip()
 
     def configure(self, *args: object, **kwargs: object) -> None:
-        """Forward configure to entry for state, etc."""
+        """Forward configure to entry and confirm button for state, etc."""
         if "state" in kwargs:
-            self._entry.configure(state=kwargs.pop("state"))
+            state = kwargs.pop("state")
+            self._entry.configure(state=state)
+            self._confirm_btn.configure(state=state)
         super().configure(*args, **kwargs)
 
 

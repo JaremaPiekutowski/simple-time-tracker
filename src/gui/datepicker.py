@@ -158,20 +158,24 @@ class _CompactCalendar(ctk.CTkFrame):
         grid_frame = ctk.CTkFrame(self, fg_color="transparent")
         grid_frame.pack(fill="both", expand=True)
 
-        weekdays = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
-        for i, d in enumerate(weekdays):
-            lbl = ctk.CTkLabel(
+        self._build_weekday_row(grid_frame, small_font)
+        self._build_day_buttons(grid_frame, small_font)
+
+    def _build_weekday_row(self, grid_frame: ctk.CTkFrame, font: object) -> None:
+        """Add weekday headers to grid."""
+        for i, label in enumerate(["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]):
+            ctk.CTkLabel(
                 grid_frame,
-                text=d,
-                font=small_font,
+                text=label,
+                font=font,
                 text_color=TEXT_COLOR_LIGHT,
                 width=DAY_BUTTON_SIZE,
-            )
-            lbl.grid(row=0, column=i, padx=1, pady=1)
+            ).grid(row=0, column=i, padx=1, pady=1)
 
+    def _build_day_buttons(self, grid_frame: ctk.CTkFrame, font: object) -> None:
+        """Add day buttons to grid."""
         calendar.setfirstweekday(calendar.SUNDAY)
-        cal = calendar.monthcalendar(self._year, self._month)
-        for row_idx, week in enumerate(cal):
+        for row_idx, week in enumerate(calendar.monthcalendar(self._year, self._month)):
             for col_idx, day in enumerate(week):
                 if day == 0:
                     continue
@@ -180,7 +184,7 @@ class _CompactCalendar(ctk.CTkFrame):
                     text=str(day),
                     width=DAY_BUTTON_SIZE,
                     height=DAY_BUTTON_SIZE,
-                    font=small_font,
+                    font=font,
                     command=lambda d=day: self._select(d),
                 )
                 btn.grid(row=row_idx + 1, column=col_idx, padx=1, pady=1)

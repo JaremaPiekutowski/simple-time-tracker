@@ -99,7 +99,12 @@ def _install_fonts_linux(fonts_dir: Path) -> None:
                 pass
     if copied:
         try:
-            subprocess.run(["fc-cache", "-r", "-f"], capture_output=True, timeout=10)
+            subprocess.run(
+                ["fc-cache", "-r", "-f"],
+                capture_output=True,
+                timeout=10,
+                check=False,
+            )
         except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
             pass
 
